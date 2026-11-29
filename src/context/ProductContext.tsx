@@ -54,6 +54,17 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isLoading, setIsLoading] = useState(false);
   const lastUpdatedRef = React.useRef<string>('');
 
+  const normalizeProducts = (list: Product[]): Product[] =>
+    list.map((p: Product) => {
+      const isSold = Boolean(p.soldOut || p.status === 'soldout');
+      return {
+        ...p,
+        soldOut: isSold,
+        status: isSold ? 'soldout' : 'ready',
+        bestSeller: Boolean(p.bestSeller)
+      };
+    });
+
   const applyStatus = (baseProds: Product[], soldOutIds: string[]): Product[] =>
     baseProds.map(p => ({
       ...p,
@@ -73,15 +84,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
           }
           if (fbData?.products && Array.isArray(fbData.products)) {
             lastUpdatedRef.current = fbData.lastUpdated || String(Date.now());
-            const mapped = fbData.products.map((p: Product) => {
-              const isSold = Boolean(p.soldOut || p.status === 'soldout');
-              return {
-                ...p,
-                soldOut: isSold,
-                status: isSold ? 'soldout' : 'ready'
-              };
-            });
-            setProducts(mapped);
+            setProducts(normalizeProducts(fbData.products));
             if (fbData.categories && Array.isArray(fbData.categories)) {
               setCategories(sortCategories(fbData.categories));
             }
@@ -105,14 +108,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
         if (ghData?.products && Array.isArray(ghData.products)) {
           lastUpdatedRef.current = ghData.lastUpdated || String(Date.now());
-          setProducts(ghData.products.map((p: Product) => {
-            const isSold = Boolean(p.soldOut || p.status === 'soldout');
-            return {
-              ...p,
-              soldOut: isSold,
-              status: isSold ? 'soldout' : 'ready'
-            };
-          }));
+          setProducts(normalizeProducts(ghData.products));
           if (ghData.categories && Array.isArray(ghData.categories)) {
             setCategories(sortCategories(ghData.categories));
           }
@@ -134,15 +130,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
         if (data?.products && Array.isArray(data.products) && data.products.length > 0) {
           lastUpdatedRef.current = data.lastUpdated || String(Date.now());
-          const mapped = data.products.map((p: Product) => {
-            const isSold = Boolean(p.soldOut || p.status === 'soldout');
-            return {
-              ...p,
-              soldOut: isSold,
-              status: isSold ? 'soldout' : 'ready'
-            };
-          });
-          setProducts(mapped);
+          setProducts(normalizeProducts(data.products));
           if (data.categories && Array.isArray(data.categories)) {
             setCategories(sortCategories(data.categories));
           }
@@ -177,14 +165,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (event.data?.type === 'SYNC_PRODUCTS' && event.data.payload?.products) {
           const prods = event.data.payload.products;
           lastUpdatedRef.current = event.data.payload.lastUpdated || String(Date.now());
-          setProducts(prods.map((p: Product) => {
-            const isSold = Boolean(p.soldOut || p.status === 'soldout');
-            return {
-              ...p,
-              soldOut: isSold,
-              status: isSold ? 'soldout' : 'ready'
-            };
-          }));
+          setProducts(normalizeProducts(prods));
           if (event.data.payload.categories) {
             setCategories(sortCategories(event.data.payload.categories));
           }
@@ -223,14 +204,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
           
           if (prods && Array.isArray(prods) && prods.length > 0) {
             lastUpdatedRef.current = rootData.lastUpdated || String(Date.now());
-            setProducts(prods.map((p: Product) => {
-              const isSold = Boolean(p.soldOut || p.status === 'soldout');
-              return {
-                ...p,
-                soldOut: isSold,
-                status: isSold ? 'soldout' : 'ready'
-              };
-            }));
+            setProducts(normalizeProducts(prods));
             if (rootData.categories && Array.isArray(rootData.categories)) {
               setCategories(sortCategories(rootData.categories));
             }

@@ -38,9 +38,12 @@ const Home = () => {
     'deodorant-spray-60-ml',
     'bulus-soap'
   ];
-  const featuredProducts = featuredProductIds
-    .map(id => products.find(p => p.id === id))
-    .filter(Boolean) as typeof products;
+  const bestSellerProducts = products.filter(p => p.bestSeller);
+  const featuredProducts = bestSellerProducts.length > 0
+    ? bestSellerProducts
+    : (featuredProductIds
+        .map(id => products.find(p => p.id === id))
+        .filter(Boolean) as typeof products);
 
   const handleConsultation = () => {
     const text = encodeURIComponent("Halo Admin SR12, saya ingin berkonsultasi mengenai produk SR12.");

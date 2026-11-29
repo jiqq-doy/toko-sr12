@@ -1,6 +1,7 @@
 export interface Product {
   soldOut?: boolean;
   status?: 'ready' | 'soldout';
+  bestSeller?: boolean;
   description?: string;
   id: string;
   name: string;
